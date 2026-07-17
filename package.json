@@ -1,0 +1,263 @@
+{
+  "name": "vscode-g4f",
+  "displayName": "g4f - gpt4free for GitHub Copilot",
+  "description": "Access g4f.space and local g4f providers from GitHub Copilot Chat with OAuth authentication",
+  "version": "0.1.0",
+  "publisher": "g4f",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["AI", "Chat", "Other"],
+  "main": "./dist/extension.js",
+  "icon": "media/icon.png",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "g4f",
+        "label": "g4f",
+        "displayName": "G4F"
+      }
+    ],
+    "uriHandler": [
+      {
+        "path": "/callback"
+      }
+    ],
+    "chatParticipants": [
+      {
+        "id": "g4f.chat",
+        "name": "g4f",
+        "description": "Chat with g4f models (g4f.space + local providers)",
+        "commands": [
+          {
+            "name": "models",
+            "description": "List available models"
+          }
+        ]
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "g4f-explorer",
+          "title": "g4f",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "g4f-explorer": [
+        {
+          "id": "g4f-remote-models",
+          "name": "Remote Models",
+          "type": "tree"
+        },
+        {
+          "id": "g4f-local-models",
+          "name": "Local Providers",
+          "type": "tree"
+        },
+        {
+          "id": "g4f-oauth-status",
+          "name": "OAuth Status",
+          "type": "tree"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "g4f.refreshRemoteModels",
+          "when": "view == g4f-remote-models",
+          "group": "navigation"
+        },
+        {
+          "command": "g4f.refreshLocalProviders",
+          "when": "view == g4f-local-models",
+          "group": "navigation"
+        },
+        {
+          "command": "g4f.refreshOAuthStatus",
+          "when": "view == g4f-oauth-status",
+          "group": "navigation"
+        },
+        {
+          "command": "g4f.login",
+          "when": "view == g4f-oauth-status"
+        },
+        {
+          "command": "g4f.logout",
+          "when": "view == g4f-oauth-status"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "g4f.selectModel",
+          "when": "viewItem == remote",
+          "group": "inline"
+        },
+        {
+          "command": "g4f.selectModel",
+          "when": "viewItem == local",
+          "group": "inline"
+        },
+        {
+          "command": "g4f.signInWithProvider",
+          "when": "viewItem == error",
+          "group": "inline"
+        },
+        {
+          "command": "g4f.signOutProvider",
+          "when": "viewItem == local",
+          "group": "inline"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "g4f.refreshModels",
+        "title": "Refresh All Models",
+        "category": "g4f",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "g4f.refreshRemoteModels",
+        "title": "Refresh Remote Models",
+        "category": "g4f",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "g4f.refreshLocalProviders",
+        "title": "Refresh Local Providers",
+        "category": "g4f",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "g4f.refreshOAuthStatus",
+        "title": "Refresh OAuth Status",
+        "category": "g4f",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "g4f.login",
+        "title": "Sign In (OAuth)",
+        "category": "g4f",
+        "icon": "$(sign-in)"
+      },
+      {
+        "command": "g4f.logout",
+        "title": "Sign Out",
+        "category": "g4f",
+        "icon": "$(sign-out)"
+      },
+      {
+        "command": "g4f.authStatus",
+        "title": "Show Auth Status",
+        "category": "g4f"
+      },
+      {
+        "command": "g4f.showUsage",
+        "title": "Show Usage & Balance",
+        "category": "g4f",
+        "icon": "$(credit-card)"
+      },
+      {
+        "command": "g4f.testConnection",
+        "title": "Test Connection",
+        "category": "g4f",
+        "icon": "$(run)"
+      },
+      {
+        "command": "g4f.openExtensionSettings",
+        "title": "Open Settings",
+        "category": "g4f",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "g4f.selectModel",
+        "title": "Toggle Model for Copilot",
+        "category": "g4f",
+        "icon": "$(add)"
+      },
+      {
+        "command": "g4f.signInWithProvider",
+        "title": "Sign In with Provider",
+        "category": "g4f",
+        "icon": "$(sign-in)"
+      },
+      {
+        "command": "g4f.signOutProvider",
+        "title": "Sign Out of Provider",
+        "category": "g4f",
+        "icon": "$(sign-out)"
+      }
+    ],
+    "configuration": {
+      "title": "g4f",
+      "properties": {
+        "g4f.apiBaseUrl": {
+          "type": "string",
+          "default": "https://g4f.space",
+          "description": "Base URL for the remote g4f API (g4f.space)"
+        },
+        "g4f.localBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:8080",
+          "description": "Base URL for the local g4f API server"
+        },
+        "g4f.oauthProviders": {
+          "type": "array",
+          "default": [],
+          "description": "Custom OAuth provider configurations (overrides built-in defaults)",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "authUrl": { "type": "string" },
+              "tokenUrl": { "type": "string" },
+              "clientId": { "type": "string" },
+              "clientSecret": { "type": "string" },
+              "scope": { "type": "string" },
+              "usePKCE": { "type": "boolean" },
+              "description": { "type": "string" }
+            }
+          }
+        },
+        "g4f.selectedModels": {
+          "type": "array",
+          "default": [],
+          "items": { "type": "string" },
+          "description": "Model IDs to show in the Copilot model list (empty = show all fetched)"
+        },
+        "g4f.defaultModel": {
+          "type": "string",
+          "default": "auto",
+          "description": "Default model to use for chat completions"
+        },
+        "g4f.logLevel": {
+          "type": "string",
+          "enum": ["debug", "info", "warn", "error", "none"],
+          "default": "info",
+          "description": "Logging level for the g4f output channel"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsup",
+    "watch": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "tsup": "^8.1.0",
+    "typescript": "^5.5.0"
+  }
+}
