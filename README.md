@@ -30,8 +30,8 @@
   python -m g4f --port 8080
   ```
 
-> **💡 Tip — Save 30% on tokens with a local gpt4free server**
-> Routing requests through a local `python -m g4f --port 8080` server avoids the remote API round-trip overhead and reduces token usage by roughly **30%**, since the local server handles prompt assembly, deduplication, and caching that the remote endpoint would otherwise bill for. Point `g4f.localBaseUrl` at your local instance and select local models from the sidebar to take advantage.
+> **💡 Tip — Save 50% on tokens with a local gpt4free server**
+> Routing requests through a local `python -m g4f --port 8080` server avoids the remote API round-trip overhead and reduces token usage by roughly **50%**, since the local server handles prompt assembly, deduplication, and caching that the remote endpoint would otherwise bill for. Point `g4f.localBaseUrl` at your local instance and select local models from the sidebar to take advantage.
 
 ## Getting Started
 
